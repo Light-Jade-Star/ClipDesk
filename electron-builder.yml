@@ -1,0 +1,47 @@
+appId: com.clipdesk.app
+productName: ClipDesk
+copyright: Copyright © 2026
+
+# better-sqlite3 用 N-API 预编译，不需要 electron-rebuild（系统没有 MSVC）。
+npmRebuild: false
+
+directories:
+  output: dist
+  buildResources: build
+
+# 要打包进 asar 的代码
+files:
+  - dist-electron/**/*
+  - dist/**/*
+  - index.html
+  - package.json
+
+# ffmpeg 作为外部资源，不进 asar
+extraResources:
+  - from: node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe
+    to: bin/ffmpeg.exe
+
+# 原生模块不能待在 asar 里
+asarUnpack:
+  - '**/*.node'
+  - 'node_modules/better-sqlite3/**'
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+  artifactName: '${productName}-${version}-${arch}.${ext}'
+
+portable:
+  artifactName: '${productName}-${version}-portable.${ext}'
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
